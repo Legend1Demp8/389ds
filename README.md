@@ -7,6 +7,7 @@ sudo dnf copr enable @389ds/389-directory-server
 sudo dnf install cockpit cockpit-389-ds 389-ds-base openldap-clients
 sudo hostnamectl set-hostname ldap01.company.internal
 ```
+vim /tmp/instance.inf
 ```
 [general]
 config_version = 2
@@ -29,6 +30,13 @@ create_suffix_entry = True
 Запретить бинд по 389 только 636
 require_secure_binds = True
 ```
+sudo vim /etc/openldap/ldap.conf
+```
+BASE    dc=company,dc=internal
+URI     ldap://ldap01.company.internal
+```
+sudo ldapsearch -x
+
 
 ## Текущая схема
 ### Вывод из ldapsearch
