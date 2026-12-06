@@ -1,0 +1,8 @@
+dn: uid=ivanov_mm,ou=People,dc=company,dc=internal
+objectClass: top
+objectClass: person
+objectClass: organizationalPerson
+objectClass: inetOrgPerson
+uid: ivanov_mm
+cn: Иванов Максим Михайлович
+sn: Ivanov
