@@ -56,7 +56,30 @@ dsconf ldap01 pwpolicy get
 • **passwordmustchange: off** — если включить (on), пользователь будет обязан сменить пароль при первом входе после того, как его создал или сбросил администратор. \
 • **nsslapd-allow-hashed-passwords: off** — сервер не позволяет записать уже готовый хеш в userPassword (например, {SSHA}... или {CRYPT}...), принимая только открытый пароль для самостоятельного хеширования.
 
-
+## Атрибут для Публичного ключа SSH
+### Либо стандартная схема 389ds
+В новых версиях 389ds схема от Red Hat / Fedora уже включает нужный атрибут из коробки.
+• Объектный класс: nsAccount (вспомогательный AUXILIARY)
+• Атрибут: nsSshPublicKey (многозначный, можно добавить несколько ключей)
+### Либо вручную добавить класс + атрибут
+Создайте атрибут sshPublicKey
+```
+dsconf ldap01 schema attributetypes add \
+  --oid="1.3.6.1.4.1.24552.500.1.1.1.13" \
+  --desc="OpenSSH Public key" \
+  --equality="octetStringMatch" \
+  --syntax="1.3.6.1.4.1.1466.115.121.1.40" \
+  sshPublicKey
+```
+Создайте вспомогательный объектный класс ldapPublicKey
+```
+dsconf ldap01 schema objectclasses add \
+  --oid="1.3.6.1.4.1.24552.500.1.1.2.0" \
+  --desc="OpenSSH LPK objectclass" \
+  --kind="AUXILIARY" \
+  --may="sshPublicKey" \
+  ldapPublicKey
+```
 
 
 ## Текущая схема
