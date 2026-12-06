@@ -65,9 +65,35 @@
   > **Важно:** При подключении новых сервисов к LDAP необходимо явно указывать этот маппинг в настройках интеграции.
 
 #### Советы
-* **Почтовые алиасы через mailRecipient и mailAlternateAddress:**
-  Для хранения дополнительных почтовых адресов (алиасов) внутри карточки пользователя используется встроенный в 389ds вспомогательный (AUXILIARY) класс mailRecipient и его многозначный атрибут mailAlternateAddress.
-  Поскольку класс является вспомогательным, он подключается к основной структурной ветке inetOrgPerson без конфликтов схемы, а сам атрибут позволяет указать неограниченное количество альтернативных адресов для одной учётной записи (при этом основной ящик хранится в mail).Решение: Добавить objectClass: mailRecipient в шаблон пользователя и передавать каждый личный алиас отдельной строкой mailAlternateAddress. Для быстрого поиска почтовыми серверами (фильтр (|(mail=%s)(mailAlternateAddress=%s))) необходимо включить индекс равенства (eq) на mailAlternateAddress и плагин уникальности (Attribute Uniqueness), чтобы исключить дублирование адресов между разными сотрудниками.
+* **Почтовые алиасы через `mailRecipient` и `mailAlternateAddress`:**
+  Для хранения дополнительных почтовых адресов (алиасов) внутри карточки пользователя используется встроенный в 389ds вспомогательный (`AUXILIARY`) класс `mailRecipient` и его многозначный атрибут `mailAlternateAddress`. Поскольку класс является вспомогательным, он подключается к основной структурной ветке `inetOrgPerson` без конфликтов схемы, а сам атрибут позволяет указать неограниченное количество альтернативных адресов для одной учётной записи (при этом основной ящик хранится в `mail`).
+  > **Решение:** Добавить `objectClass: mailRecipient` в шаблон пользователя и передавать каждый личный алиас отдельной строкой `mailAlternateAddress`. Для быстрого поиска почтовыми серверами (фильтр `(|(mail=%s)(mailAlternateAddress=%s))`) необходимо включить индекс равенства (`eq`) на `mailAlternateAddress` и плагин уникальности (*Attribute Uniqueness*), чтобы исключить дублирование адресов между разными сотрудниками.
+
+**Пример оформления в LDIF:**
+
+```ldif
+dn: uid=ivanov_vv,ou=People,dc=company,dc=internal
+objectClass: top
+objectClass: person
+objectClass: organizationalPerson
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+objectClass: mailRecipient
+objectClass: inetUser
+uid: ivanov_vv
+cn: Иванов Владимир Владимирович
+sn: Иванов
+givenName: Владимир
+initials: Владимирович
+displayName: Иванов Владимир Владимирович
+gecos: Ivanov Vladimir
+mail: ivanov_vv@example.com
+mailAlternateAddress: v.ivanov@example.com
+mailAlternateAddress: ivanov@example.com
+mailAlternateAddress: sales-lead@example.com
+registeredAddress: example.com
+```
 
 
 
