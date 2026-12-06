@@ -59,6 +59,12 @@ dsctl ldap01 restart
 ldapadd -x -D "cn=Directory Manager" -W -f ldif/groups/agents.ldif
 ```
 
+## Referential Integrity Plugin (плагин поддержания целостности ссылок в каталоге)
+```
+dsconf ldap01 plugin referential-integrity status
+dsconf ldap01 plugin referential-integrity enable
+dsctl ldap01 restart
+```
 
 ## Парольная политика
 ```
