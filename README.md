@@ -37,6 +37,19 @@ URI     ldap://ldap01.company.internal
 ```
 sudo ldapsearch -x
 
+## Отключаем анонимный доступ
+```
+ldapsearch -x -b "" -s base "(objectClass=*)" namingContexts supportedSASLMechanisms
+dsconf ldap01 config get nsslapd-allow-anonymous-access nsslapd-allow-unauthenticated-binds
+dsconf ldap01 config replace nsslapd-allow-anonymous-access=rootdse
+dsctl ldap01 restart
+sudo ldapsearch -x
+ldapsearch -x -b "" -s base "(objectClass=*)" namingContexts supportedSASLMechanisms
+```
+• on — анонимный доступ полностью разрешён (значение по умолчанию во многих конфигурациях). Неавторизованные клиенты могут выполнять поиск и чтение дерева каталогов в рамках настроенных правил контроля доступа (ACI). \
+• off — анонимный доступ полностью запрещён. Любой запрос, включая чтение корня каталога (Root DSE), требует предварительной аутентификации (bind). Без логина и пароля сервер вернёт ошибку (Inappropriate authentication или Confidentiality required). \
+• rootdse — анонимным пользователям разрешено читать только запись Root DSE (базовую информацию о сервере: поддерживаемые версии LDAP, механизмы SASL, список суффиксов/namingContexts). Поиск по самому дереву каталогов (пользователи, группы и т. д.) для них закрыт.
+
 ## Создаём необходимые OU
 ```
 ldapadd -x -D "cn=Directory Manager" -W -f ldif/ou/people.ldif
