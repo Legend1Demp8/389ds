@@ -39,8 +39,26 @@ sudo ldapsearch -x
 
 ## Создаём необходимые OU
 ```
-ldapadd -x -D "cn=Directory Manager" -W -f people.ldif
+ldapadd -x -D "cn=Directory Manager" -W -f ldif/ou/people.ldif
+ldapadd -x -D "cn=Directory Manager" -W -f ldif/ou/groups.ldif
 ```
+
+## Создаём пользователя
+```
+ldapadd -x -D "cn=Directory Manager" -W -f ldif/users/ivanov_vv-minimal.ldif
+```
+
+## MemberOf Plugin (плагин автоматического заполнения членства в группах)
+```
+dsconf ldap01 plugin memberof status
+dsconf ldap01 plugin memberof enable
+dsctl ldap01 restart
+```
+Добавление первой группы
+```
+ldapadd -x -D "cn=Directory Manager" -W -f ldif/groups/agents.ldif
+```
+
 
 ## Парольная политика
 ```
