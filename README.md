@@ -72,7 +72,7 @@
 **Пример оформления в LDIF:**
 
 ```ldif
-dn: uid=ivanov_vv,ou=People,dc=company,dc=internal
+dn: uid=ivanov_vv,ou=People,dc=external,dc=com
 objectClass: top
 objectClass: person
 objectClass: organizationalPerson
