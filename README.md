@@ -6,7 +6,7 @@
 Одно двоеточие (:) ставится для обычного текста в кодировке ASCII.
 
 ### Пользователь из LDAP
-
+#### Используемые атрибуты
 | Атрибут | Объектный класс | Стандартное назначение (RFC) | Как используется у нас | Пример значения |
 | :--- | :--- | :--- | :--- | :--- |
 | `dn` | *(Идентификатор)* | Уникальный путь к записи в дереве каталога (Distinguished Name). | Используется по назначению | `uid=mtest,ou=People,dc=example,dc=com` |
@@ -31,8 +31,21 @@
 | `gecos` | `posixAccount` | Комментарий о пользователе для системных утилит UNIX (латиница). | Используется по назначению (рекомендуется писать латиницей) | `Maksim Testov` |
 | `memberOf` | `inetUser` *(операционный)* | Список групп, в которые входит пользователь (заполняется сервером). | Используется по назначению (права в Битрикс24, helpdesk, офисе) | `cn=my-office,ou=Groups,dc=example,dc=com` |
 
+#### Используемые объектные классы (`objectClass`)
+| Класс (`objectClass`) | Тип класса | Стандартный в 389ds? | Обязательные поля (`MUST`) | Используемые у нас атрибуты (`MAY` / `MUST`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `top` | `ABSTRACT` | Да (базовый по RFC) | `objectClass` | `objectClass` *(базовый корень для всех записей)* |
+| `person` | `STRUCTURAL` | Да (базовый по RFC) | `sn`, `cn` | `cn`, `sn`, `userPassword`, `telephoneNumber` |
+| `organizationalPerson` | `STRUCTURAL` | Да (наследник `person`) | *(наследует `sn`, `cn`)* | `title`, `ou`, `registeredAddress` |
+| `inetOrgPerson` | `STRUCTURAL` | Да (основной для людей) | *(наследует `sn`, `cn`)* | `uid`, `givenName`, `initials`, `o`, `employeeNumber`, `mail` |
+| `posixAccount` | `AUXILIARY` | Да (RFC 2307) | `cn`, `uid`, `uidNumber`, `gidNumber`, `homeDirectory` | `uid`, `uidNumber`, `gidNumber`, `homeDirectory`, `loginShell`, `gecos` |
+| `shadowAccount` | `AUXILIARY` | Да (RFC 2307) | `uid` | *(в текущей карточке доп. атрибуты не заданы, но класс разрешает `shadowExpire`, `shadowLastChange` и др. для политик паролей Linux)* |
+| `mailRecipient` | `AUXILIARY` | Да (встроен в схему 389ds) | *(нет)* | `mailQuota` *(также разрешает `mailAlternateAddress`, `mailHost` и др.)* |
+| `inetUser` | `AUXILIARY` | Да (встроен в схему 389ds) | *(нет)* | `memberOf` *(операционный атрибут, заполняется плагином автоматически)* |
+| ~~`account`~~ *(удалить)* | `STRUCTURAL` | Да (RFC 1274) | `uid` | **Конфликтует с `inetOrgPerson`** (два структурных класса в одной записи запрещены). Исключить при миграции. |
 
-### На что обратить внимание
+
+#### На что обратить внимание
 * **Конфликт структурных классов (`objectClass`):**
   В одной записи **нельзя** одновременно указывать два структурных (`STRUCTURAL`) класса — `inetOrgPerson` и `account`. Современный 389ds при проверке схемы выдаст ошибку `Object class violation`.
   > **Решение:** Исключить класс `account` при создании новых пользователей. Все необходимые атрибуты уже покрываются связкой `inetOrgPerson` + вспомогательные (`AUXILIARY`) классы `posixAccount`, `shadowAccount`, `mailRecipient` и `inetUser`.
