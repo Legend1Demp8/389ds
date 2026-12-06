@@ -16,7 +16,7 @@ strict_host_checking = False
 [slapd]
 instance_name = ldap01
 root_dn = cn=Directory Manager
-root_password = 1qaz@WSX3edc
+root_password = Test_123_Test
 port = 389
 secure_port = 636
 self_sign_cert = True
