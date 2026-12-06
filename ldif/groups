@@ -1,5 +1,0 @@
-dn: cn=agents,ou=Groups,dc=company,dc=internal
-objectClass: top
-objectClass: groupOfNames
-cn: agents
-member: uid=ivanov_mm,ou=People,dc=company,dc=internal
