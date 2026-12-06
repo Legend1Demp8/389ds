@@ -37,6 +37,10 @@ URI     ldap://ldap01.company.internal
 ```
 sudo ldapsearch -x
 
+## Создаём необходимые OU
+```
+ldapadd -x -D "cn=Directory Manager" -W -f people.ldif
+```
 
 ## Текущая схема
 ### Вывод из ldapsearch
