@@ -32,17 +32,17 @@
 | `memberOf` | `inetUser` *(операционный)* | Список групп, в которые входит пользователь (заполняется сервером). | Используется по назначению (права в Битрикс24, helpdesk, офисе) | `cn=my-office,ou=Groups,dc=example,dc=com` |
 
 #### Используемые объектные классы (`objectClass`)
-| Класс (`objectClass`) | Тип класса | Стандартный в 389ds? | Обязательные поля (`MUST`) | Используемые у нас атрибуты (`MAY` / `MUST`) |
-| :--- | :--- | :--- | :--- | :--- |
-| `top` | `ABSTRACT` | Да (базовый по RFC) | `objectClass` | `objectClass` *(базовый корень для всех записей)* |
-| `person` | `STRUCTURAL` | Да (базовый по RFC) | `sn`, `cn` | `cn`, `sn`, `userPassword`, `telephoneNumber` |
-| `organizationalPerson` | `STRUCTURAL` | Да (наследник `person`) | *(наследует `sn`, `cn`)* | `title`, `ou`, `registeredAddress` |
-| `inetOrgPerson` | `STRUCTURAL` | Да (основной для людей) | *(наследует `sn`, `cn`)* | `uid`, `givenName`, `initials`, `o`, `employeeNumber`, `mail` |
-| `posixAccount` | `AUXILIARY` | Да (RFC 2307) | `cn`, `uid`, `uidNumber`, `gidNumber`, `homeDirectory` | `uid`, `uidNumber`, `gidNumber`, `homeDirectory`, `loginShell`, `gecos` |
-| `shadowAccount` | `AUXILIARY` | Да (RFC 2307) | `uid` | *(в текущей карточке доп. атрибуты не заданы, но класс разрешает `shadowExpire`, `shadowLastChange` и др. для политик паролей Linux)* |
-| `mailRecipient` | `AUXILIARY` | Да (встроен в схему 389ds) | *(нет)* | `mailQuota` *(также разрешает `mailAlternateAddress`, `mailHost` и др.)* |
-| `inetUser` | `AUXILIARY` | Да (встроен в схему 389ds) | *(нет)* | `memberOf` *(операционный атрибут, заполняется плагином автоматически)* |
-| ~~`account`~~ *(удалить)* | `STRUCTURAL` | Да (RFC 1274) | `uid` | **Конфликтует с `inetOrgPerson`** (два структурных класса в одной записи запрещены). Исключить при миграции. |
+| Класс (`objectClass`) | Тип класса | Стандартный в 389ds? | Включен по умолчанию? | Обязательные поля (`MUST`) | Используемые у нас атрибуты (`MAY` / `MUST`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `top` | `ABSTRACT` | Да (базовый по RFC) | Да (в `00core.ldif`) | `objectClass` | `objectClass` *(базовый корень для всех записей)* |
+| `person` | `STRUCTURAL` | Да (базовый по RFC) | Да (в `00core.ldif`) | `sn`, `cn` | `cn`, `sn`, `userPassword`, `telephoneNumber` |
+| `organizationalPerson` | `STRUCTURAL` | Да (наследник `person`) | Да (в `00core.ldif`) | *(наследует `sn`, `cn`)* | `title`, `ou`, `registeredAddress` |
+| `inetOrgPerson` | `STRUCTURAL` | Да (основной для людей) | Да (в `05inetorgperson.ldif`) | *(наследует `sn`, `cn`)* | `uid`, `givenName`, `initials`, `o`, `employeeNumber`, `mail` |
+| `posixAccount` | `AUXILIARY` | Да (RFC 2307) | Да (в `05rfc2307.ldif`) | `cn`, `uid`, `uidNumber`, `gidNumber`, `homeDirectory` | `uid`, `uidNumber`, `gidNumber`, `homeDirectory`, `loginShell`, `gecos` |
+| `shadowAccount` | `AUXILIARY` | Да (RFC 2307) | Да (в `05rfc2307.ldif`) | `uid` | *(в текущей карточке доп. атрибуты не заданы, но класс разрешает `shadowExpire`, `shadowLastChange` и др. для политик паролей Linux)* |
+| `mailRecipient` | `AUXILIARY` | Да (встроен в схему 389ds) | Да (в `50ns-mail.ldif`) | *(нет)* | `mailQuota` *(также разрешает `mailAlternateAddress`, `mailHost` и др.)* |
+| `inetUser` | `AUXILIARY` | Да (встроен в схему 389ds) | Да (в `06inetuser.ldif`) | *(нет)* | `memberOf` *(операционный атрибут, но сам плагин MemberOf нужно включить в настройках)* |
+| ~~`account`~~ *(удалить)* | `STRUCTURAL` | Да (RFC 1274) | Да (в `05rfc1274.ldif`) | `uid` | **Конфликтует с `inetOrgPerson`** (два структурных класса в одной записи запрещены). Исключить при миграции. |
 
 
 #### На что обратить внимание
