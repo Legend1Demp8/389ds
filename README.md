@@ -221,3 +221,48 @@ registeredAddress: example.com
 
 ## Реплики
 Плагин memberOf на репликах: В 389ds атрибуты memberOf не реплицируются по умолчанию (они исключены из репликации, чтобы избежать циклов). На каждой контейнерной реплике плагин memberOf должен быть включен локально (dsconf ... plugin memberof enable), чтобы реплики сами пересчитывали членство в группах при получении изменений с мастера.
+
+
+## NT хэш
+Для хранения NT-хэша (используется в PacketFence/FreeRADIUS для MSCHAPv2) в стандартном наборе схем 389 Directory Server уже есть готовый файл 60samba.ldif с атрибутом sambaNTPassword и вспомогательным объектным классом sambaSamAccount.
+
+1. Как подключить схему прямо сейчас
+
+В современных версиях 389ds (AlmaLinux / RHEL) шаблоны дополнительных схем лежат в /usr/share/dirsrv/schema/, а активные схемы конкретного инстанса — в /etc/dirsrv/slapd-ldap01/schema/.
+1. Проверьте наличие файла шаблона и скопируйте его в каталог схемы вашего инстанса:bash
+cp /usr/share/dirsrv/schema/60samba.ldif /etc/dirsrv/slapd-ldap01/schema/
+Use code with caution.
+(Убедитесь, что владелец файла — пользователь, от которого работает сервис, обычно dirsrv:dirsrv: chown dirsrv:dirsrv /etc/dirsrv/slapd-ldap01/schema/60samba.ldif.)
+2. Перезапустите инстанс, чтобы 389ds подхватил новую схему:bash
+dsctl ldap01 restart
+Use code with caution.
+3. Проверьте через dsconf, что класс и атрибут появились в схеме:bash
+dsconf ldap01 schema objectclasses query sambaSamAccount
+Use code with caution.
+
+2. Обязательные поля (MUST)
+
+Класс sambaSamAccount является вспомогательным (AUXILIARY), поэтому он просто добавляется в список objectClass существующего пользователя (inetOrgPerson / posixAccount).
+По определению схемы Samba 3.0 у класса sambaSamAccount всего два обязательных поля (MUST):
+• uid — логин пользователя (у вас он уже есть в учётной записи).
+• sambaSID — уникальный идентификатор безопасности (SID) пользователя в формате S-1-5-21-<домен>-<RID>. Если Samba-домена у вас нет и поле нужно только для PacketFence, можно сгенерировать любой валидный префикс домена и подставлять уникальный RID (например, на основе uidNumber: S-1-5-21-1000000000-2000000000-3000000000-1001).
+Все остальные атрибуты класса являются необязательными (MAY), включая нужный вам:
+• sambaNTPassword — 32-символьная hex-строка в верхнем регистре (MD4 от пароля в кодировке UTF-16LE).
+
+3. Пример LDIF для добавления к пользователю
+
+ldif
+dn: uid=ivanov_mm,ou=People,dc=company,dc=internal
+changetype: modify
+add: objectClass
+objectClass: sambaSamAccount
+-
+add: sambaSID
+sambaSID: S-1-5-21-1234567890-1234567890-1234567890-1001
+-
+add: sambaNTPassword
+sambaNTPassword: 8846F7EAEE8FB117AD06BDD830B7586C
+Use code with caution.
+Важно: 389 Directory Server по умолчанию не вычисляет sambaNTPassword автоматически при смене обычного userPassword. Если пользователи меняют пароли сами, вам понадобится внешний инструмент (например, Self Service Password) или скрипт при заведении/сбросе пароля, который будет обновлять оба атрибута одновременно. Также не забудьте настроить в 389ds ACI, чтобы читать sambaNTPassword могла только сервисная учётная запись PacketFence (и не могли обычные пользователи или анонимы).
+
+
