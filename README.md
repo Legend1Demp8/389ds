@@ -1,5 +1,35 @@
 # 389ds
 
+## Установка 389ds AlmaLinux 9.9
+```
+sudo dnf install dnf-plugins-core
+sudo dnf copr enable @389ds/389-directory-server
+sudo dnf install cockpit cockpit-389-ds 389-ds-base openldap-clients
+sudo hostnamectl set-hostname ldap01.company.internal
+```
+```
+[general]
+config_version = 2
+full_machine_name = ldap01.company.internal
+strict_host_checking = False
+
+[slapd]
+instance_name = ldap01
+root_dn = cn=Directory Manager
+root_password = 1qaz@WSX3edc
+port = 389
+secure_port = 636
+self_sign_cert = True
+
+[backend-userroot]
+sample_entries = no
+suffix = dc=company,dc=internal
+create_suffix_entry = True
+
+Запретить бинд по 389 только 636
+require_secure_binds = True
+```
+
 ## Текущая схема
 ### Вывод из ldapsearch
 Два двоеточия (::) в формате LDIF означают, что значение атрибута закодировано в Base64. \
