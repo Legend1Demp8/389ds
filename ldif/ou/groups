@@ -1,0 +1,4 @@
+dn: ou=groups,dc=company,dc=internal
+objectClass: top
+objectClass: organizationalUnit
+ou: groups
