@@ -300,7 +300,7 @@ VOLUME ["/data"]
 HEALTHCHECK --start-period=5m --timeout=5s --interval=5s --retries=3 \
     CMD /usr/libexec/dirsrv/dscontainer -H
 
-ENTRYPOINT ["/usr/libexec/dirsrv/dscontainer", "-r"]
+ENTRYPOINT ["/bin/bash", "-c", "unset DS_DM_PASSWORD DS_DM_PASSWORD_FILE && exec /usr/libexec/dirsrv/dscontainer -r"]
 ```
 ### Standard
 ```
@@ -334,7 +334,7 @@ VOLUME ["/data"]
 HEALTHCHECK --start-period=5m --timeout=5s --interval=5s --retries=3 \
     CMD /usr/libexec/dirsrv/dscontainer -H
 
-ENTRYPOINT ["/usr/libexec/dirsrv/dscontainer", "-r"]
+ENTRYPOINT ["/bin/bash", "-c", "unset DS_DM_PASSWORD DS_DM_PASSWORD_FILE && exec /usr/libexec/dirsrv/dscontainer -r"]
 ```
 
 ### docker build
@@ -426,7 +426,13 @@ echo never | sudo tee /sys/kernel/mm/transparent_hugepage/defrag
 ```
 
 ## Удалить pwd Directory Manager
+docker stop 389ds-node
+
 vim /var/lib/docker/volumes/389ds-project_389ds_data/_data/config/dse.ldif
+```
+nsslapd-rootpw:
+```
+docker exec -it 389ds-node dsconf localhost config get nsslapd-rootpw
 ```
 nsslapd-rootpw:
 ```
