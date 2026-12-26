@@ -266,3 +266,77 @@ Use code with caution.
 Важно: 389 Directory Server по умолчанию не вычисляет sambaNTPassword автоматически при смене обычного userPassword. Если пользователи меняют пароли сами, вам понадобится внешний инструмент (например, Self Service Password) или скрипт при заведении/сбросе пароля, который будет обновлять оба атрибута одновременно. Также не забудьте настроить в 389ds ACI, чтобы читать sambaNTPassword могла только сервисная учётная запись PacketFence (и не могли обычные пользователи или анонимы).
 
 
+
+## Dockerfile
+### Minimal
+```
+ARG ALMA_VERSION=10-minimal
+FROM almalinux:${ALMA_VERSION}
+
+ARG DS_VERSION=3.3.*
+
+# Обновляем базовые пакеты и ставим 389-ds-base (ветка 3.3.*) со всеми зависимостями, без документации
+RUN microdnf -y update && \
+    microdnf -y install --nodocs "389-ds-base-${DS_VERSION}" && \
+    microdnf clean all && \
+    rm -rf /var/cache/yum /var/cache/dnf /var/log/* && \
+    rpm -q 389-ds-base
+
+# Каталог постоянного хранения
+RUN mkdir -p /data && chown -R dirsrv:dirsrv /data
+
+# Непривилегированные порты внутри контейнера (LDAP и LDAPS)
+EXPOSE 3389 3636
+
+# Базовые параметры рантайма
+ENV DS_STARTUP_TIMEOUT=60 \
+    DS_MEMORY_PERCENTAGE=50 \
+    DS_REINDEX=0
+
+VOLUME ["/data"]
+
+# Проверка готовности инстанса
+HEALTHCHECK --start-period=5m --timeout=5s --interval=5s --retries=3 \
+    CMD /usr/libexec/dirsrv/dscontainer -H
+
+ENTRYPOINT ["/usr/libexec/dirsrv/dscontainer", "-r"]
+```
+### Standard
+```
+ARG ALMA_VERSION=10
+FROM almalinux:${ALMA_VERSION}
+
+ARG DS_VERSION=3.3.*
+
+# Обновляем систему и ставим 389-ds-base (ветка 3.3.*) со всеми зависимостями, без документации
+RUN dnf -y update && \
+    dnf -y install --nodocs "389-ds-base-${DS_VERSION}" && \
+    dnf clean all && \
+    rm -rf /var/cache/dnf /var/log/* && \
+    rpm -q 389-ds-base
+
+# Каталог постоянного хранения
+RUN mkdir -p /data && chown -R dirsrv:dirsrv /data
+
+# Непривилегированные порты внутри контейнера (LDAP и LDAPS)
+EXPOSE 3389 3636
+
+# Базовые параметры рантайма
+ENV DS_STARTUP_TIMEOUT=60 \
+    DS_MEMORY_PERCENTAGE=50 \
+    DS_REINDEX=0
+
+VOLUME ["/data"]
+
+# Проверка готовности инстанса
+HEALTHCHECK --start-period=5m --timeout=5s --interval=5s --retries=3 \
+    CMD /usr/libexec/dirsrv/dscontainer -H
+
+ENTRYPOINT ["/usr/libexec/dirsrv/dscontainer", "-r"]
+```
+
+### Сравнение
+| IMAGE | ID | DISK USAGE | CONTENT SIZE | EXTRA |
+| :--- | :--- | :--- | :--- | :--- |
+| `almalinux10-389ds:3.3-minimal` | `5693a796c953` | 553MB | 141MB | |
+| `almalinux10-389ds:3.3-standard` | `3e4ec72cf108` | 680MB | 174MB | |
