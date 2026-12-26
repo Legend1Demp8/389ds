@@ -348,7 +348,15 @@ docker images almalinux10-389ds
 | :--- | :--- | :--- | :--- | :--- |
 | `almalinux10-389ds:3.3-minimal` | `5693a796c953` | 553MB | 141MB | |
 | `almalinux10-389ds:3.3-standard` | `3e4ec72cf108` | 680MB | 174MB | |
-
+```
+docker build \
+  --build-arg HTTP_PROXY="http://proxy_ip:port" \
+  --build-arg HTTPS_PROXY="http://proxy_ip:port" \
+  --build-arg http_proxy="http://proxy_ip:port" \
+  --build-arg https_proxy="http://proxy_ip:port" \
+  --build-arg NO_PROXY="localhost,127.0.0.1" \
+  -t my-389ds:latest .
+```
 
 ## Docker-compose
 ```
