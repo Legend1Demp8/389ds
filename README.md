@@ -418,3 +418,9 @@ Environment=THP_DISABLE=1
 echo never | sudo tee /sys/kernel/mm/transparent_hugepage/enabled
 echo never | sudo tee /sys/kernel/mm/transparent_hugepage/defrag
 ```
+
+## Удалить pwd Directory Manager
+vim /var/lib/docker/volumes/389ds-project_389ds_data/_data/config/dse.ldif
+```
+nsslapd-rootpw:
+```
