@@ -349,16 +349,14 @@ docker images almalinux10-389ds
 services:
   389ds:
     image: almalinux10-389ds:3.3-minimal
-    container_name: 389ds-node
+    container_name: 389ds-master-node
     hostname: ldap01.company.internal
     restart: unless-stopped
     ports:
       - "389:3389"
       - "636:3636"
     environment:
-      # Нужен только при первом запуске на пустой ./data; дальше остается пустым
-      DS_DM_PASSWORD: "${DS_DM_PASSWORD:-}"
-      DS_STARTUP_TIMEOUT: "${DS_STARTUP_TIMEOUT}"
+      DS_STARTUP_TIMEOUT: "60"
     volumes:
       # Именованный Docker volume для базы LMDB, конфигов (dse.ldif) и логов
       - 389ds_data:/data
