@@ -289,9 +289,7 @@ RUN mkdir -p /data && chown -R dirsrv:dirsrv /data
 EXPOSE 3389 3636
 
 # Базовые параметры рантайма
-ENV DS_STARTUP_TIMEOUT=60 \
-    DS_MEMORY_PERCENTAGE=50 \
-    DS_REINDEX=0
+ENV DS_STARTUP_TIMEOUT=60
 
 VOLUME ["/data"]
 
@@ -322,9 +320,7 @@ RUN mkdir -p /data && chown -R dirsrv:dirsrv /data
 EXPOSE 3389 3636
 
 # Базовые параметры рантайма
-ENV DS_STARTUP_TIMEOUT=60 \
-    DS_MEMORY_PERCENTAGE=50 \
-    DS_REINDEX=0
+ENV DS_STARTUP_TIMEOUT=60
 
 VOLUME ["/data"]
 
