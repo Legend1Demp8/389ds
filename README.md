@@ -342,3 +342,81 @@ docker images almalinux10-389ds
 | :--- | :--- | :--- | :--- | :--- |
 | `almalinux10-389ds:3.3-minimal` | `5693a796c953` | 553MB | 141MB | |
 | `almalinux10-389ds:3.3-standard` | `3e4ec72cf108` | 680MB | 174MB | |
+
+
+## Docker-compose
+```
+services:
+  389ds:
+    image: almalinux10-389ds:3.3-minimal
+    container_name: 389ds-node
+    hostname: ldap01.company.internal
+    restart: unless-stopped
+    ports:
+      - "389:3389"
+      - "636:3636"
+    environment:
+      # Нужен только при первом запуске на пустой ./data; дальше остается пустым
+      DS_DM_PASSWORD: "${DS_DM_PASSWORD:-}"
+      DS_STARTUP_TIMEOUT: "${DS_STARTUP_TIMEOUT}"
+    volumes:
+      # Именованный Docker volume для базы LMDB, конфигов (dse.ldif) и логов
+      - 389ds_data:/data
+      # Именованный Docker volume на будущее для внешних TLS-сертификатов
+      - 389ds_certs:/certs:ro
+      - ./ldif:/ldif:ro
+
+volumes:
+  389ds_data:
+  389ds_certs:
+```
+
+```
+docker compose up -d && docker logs -f 389ds-node
+docker exec -it 389ds-node dsctl localhost healthcheck
+```
+
+```
+1 Issue found!  Generating report ...
+
+
+[1] DS Lint Error: DSTHPLE0001
+--------------------------------------------------------------------------------
+Severity: Medium
+Check: tunables:transparent_huge_pages
+Affects:
+ -- Possible Performance Impact
+
+Details:
+-----------
+Transparent Huge Pages are enabled. This can lead to an unexpected memory
+consumption, especially when using large caches.
+
+
+Resolution:
+-----------
+Disable Transparent Huge Pages.
+System-wide at boot:
+Add "transparent_hugepage=never" to the list of kernel boot parameters.
+
+System-wide at runtime:
+# echo "never" > /sys/kernel/mm/transparent_hugepage/enabled
+# echo "never" > /sys/kernel/mm/transparent_hugepage/defrag
+
+Per instance (for the versions of 389 Directory Server that support it):
+Edit dirsrv unit file:
+# systemctl edit dirsrv@instance_name
+
+And uncomment the following lines:
+[Service]
+Environment=THP_DISABLE=1
+
+
+
+===== End Of Report (1 Issue found) =====
+```
+
+```
+echo never | sudo tee /sys/kernel/mm/transparent_hugepage/enabled
+echo never | sudo tee /sys/kernel/mm/transparent_hugepage/defrag
+```
