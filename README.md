@@ -283,7 +283,10 @@ RUN microdnf -y update && \
     rpm -q 389-ds-base
 
 # Каталог постоянного хранения
-RUN mkdir -p /data && chown -R dirsrv:dirsrv /data
+RUN mkdir -p /data/config /data/db /data/bak /data/ldif /data/logs /data/run /data/tls/ca \
+    && rm -rf /etc/dirsrv/slapd-localhost \
+    && ln -s /data/config /etc/dirsrv/slapd-localhost \
+    && chown -R dirsrv:dirsrv /data
 
 # Непривилегированные порты внутри контейнера (LDAP и LDAPS)
 EXPOSE 3389 3636
@@ -314,7 +317,10 @@ RUN dnf -y update && \
     rpm -q 389-ds-base
 
 # Каталог постоянного хранения
-RUN mkdir -p /data && chown -R dirsrv:dirsrv /data
+RUN mkdir -p /data/config /data/db /data/bak /data/ldif /data/logs /data/run /data/tls/ca \
+    && rm -rf /etc/dirsrv/slapd-localhost \
+    && ln -s /data/config /etc/dirsrv/slapd-localhost \
+    && chown -R dirsrv:dirsrv /data
 
 # Непривилегированные порты внутри контейнера (LDAP и LDAPS)
 EXPOSE 3389 3636
