@@ -335,6 +335,12 @@ HEALTHCHECK --start-period=5m --timeout=5s --interval=5s --retries=3 \
 ENTRYPOINT ["/usr/libexec/dirsrv/dscontainer", "-r"]
 ```
 
+### docker build
+```
+docker build --no-cache -f Dockerfile.minimal -t almalinux10-389ds:3.3-minimal .
+docker build --no-cache -f Dockerfile.standard -t almalinux10-389ds:3.3-standard .
+docker images almalinux10-389ds
+```
 ### Сравнение
 | IMAGE | ID | DISK USAGE | CONTENT SIZE | EXTRA |
 | :--- | :--- | :--- | :--- | :--- |
