@@ -436,3 +436,66 @@ docker exec -it 389ds-node dsconf localhost config get nsslapd-rootpw
 ```
 nsslapd-rootpw:
 ```
+
+## Статус безопасности сборки 389 Directory Server (3.3.0-7.el10_3)
+
+В контейнере используется пропатченный пакет 389-ds-base-3.3.0-7.el10_3.x86_64 (базовая сборка B2026.348 от 14.12.2026 с бэкпортом патчей безопасности от 16.12.2026 по бюллетеню Red Hat RHSA-2026:116552).
+
+Закрытые уязвимости
+
+• CVE-2026-137554 (CVSS 9.8): обход авторизации в cn=dynamiccertificates (модификация trust store без аутентификации). Исправлена в релизе -7.
+• CVE-2026-115422 (CVSS 9.8): утечка защищённых атрибутов через метаданные VLV до проверки прав. Закрыта в патче от 01.12.2026.
+• CVE-2026-18663: ошибка double-free до аутентификации в механизме Session Tracking. Исправлена в релизе -7.
+
+Проверка версии в контейнере
+```
+$ docker exec 389ds-node ns-slapd -v
+389 Project
+389-Directory/3.3.0 B2026.348.0000
+```
+```
+$ docker exec 389ds-node rpm -q 389-ds-base
+389-ds-base-3.3.0-7.el10_3.x86_64
+```
+
+```
+docker exec 389ds-node rpm -q --changelog 389-ds-base | head -n 80
+* Mon Dec 14 2026 Viktor Ashirov <vashirov@redhat.com> - 3.3.0-7
+- Bump version to 3.3.0-7
+- Resolves: RHEL-307206 - server crashes when the Retro Changelog plugin is
+  re-enabled [rhel-10.3.z]
+- Resolves: RHEL-319744 - EMBARGOED CVE-2026-137554 389-ds-base: 389-ds-
+  base: dynamic-certificate backend allows unauthenticated modification of
+  the NSS certificate trust store [rhel-10.3.z]
+- Resolves: RHEL-324365 - CVE-2026-18663 389-ds-base: 389-ds-base: pre-
+  authentication double-free in get_ldapmessage_controls_ext() via critical
+  Session Tracking control [rhel-10.3]
+
+* Wed Nov 18 2026 Viktor Ashirov <vashirov@redhat.com> - 3.3.0-6
+- Bump version to 3.3.0-6
+- Resolves: RHEL-255656 - CVE-2026-86345 389-ds-base: 389-ds-base: StartTLS
+  plaintext-buffer retention allows on-path attacker to forge an LDAP
+  client's authentication result [rhel-10.3.z]
+- Resolves: RHEL-255673 - CVE-2026-86344 389-ds-base: 389-ds-base:
+  unauthenticated worker-thread-pool exhaustion via completed-operation-
+  then-incomplete-PDU connection requeue [rhel-10.3.z]
+- Resolves: RHEL-267292 - dsEntryDN is being updated when nsslapd-return-
+  original-entrydn is set to off [rhel-10.3.z]
+- Resolves: RHEL-291688 - CVE-2026-115422 389-ds-base: 389-ds-base: VLV
+  response metadata exposes protected LDAP attribute values [rhel-10.3.z]
+- Resolves: RHEL-294262 - CVE-2026-118474 389-ds-base: 389-ds-base: Simple
+  Paged Results control estimate discloses access-controlled and out-of-
+  scope entry counts [rhel-10.3.z]
+- Resolves: RHEL-294277 - CVE-2026-118472 389-ds-base: 389-ds-base: VLV
+  byValue request with incompatible sort ordering rule triggers NULL
+  pointer dereference [rhel-10.3.z]
+- Resolves: RHEL-294308 - CVE-2026-118469 389-ds-base: 389-ds-base: VLV
+  byIndex request with negative beforeCount triggers integer underflow and
+  oversized memory allocation [rhel-10.3.z]
+- Resolves: RHEL-296873 - CVE-2026-119584 389-ds-base: 389-ds-base: memory
+  leaks in get_substring_filter() substring-filter parsing lead to
+  unauthenticated remote denial of service [rhel-10.3.z]
+- Resolves: RHEL-301449 - 389-ds-base: plugin loader scans entire cn=config
+  subtree while check_plugin_path only validates cn=plugins,cn=config
+```
+
